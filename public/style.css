@@ -1,0 +1,774 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --bg: #0f0f11;
+    --accent: #ff4935;
+    --blue: #8ab4f8;
+    --text: #f5f5f7;
+    --muted: #b0b3b8;
+    --glass: rgba(18, 18, 22, 0.58);
+    --border: rgba(255, 255, 255, 0.12);
+}
+
+html {
+    background: var(--bg);
+    scroll-behavior: smooth;
+}
+
+body {
+    position: relative;
+    background: transparent;
+    color: var(--text);
+    font-family: 'Inter', Arial, sans-serif;
+    overflow-x: hidden;
+}
+
+/* --- Three.js Animated Background Canvas --- */
+#background-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(circle at 75% 25%, rgba(255, 73, 53, 0.16), transparent 45%),
+        radial-gradient(circle at 20% 80%, rgba(138, 180, 248, 0.08), transparent 40%),
+        #0f0f11;
+}
+
+.background-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(
+        180deg,
+        rgba(12, 12, 14, 0.28) 0%,
+        rgba(12, 12, 14, 0.48) 55%,
+        rgba(12, 12, 14, 0.78) 100%
+    );
+}
+
+/* Keep all page sections above the background canvas */
+section,
+footer {
+    position: relative;
+    z-index: 2;
+}
+
+/* --- Custom Cursor (Desktop Only) --- */
+.cursor,
+.cursor-follower {
+    position: fixed;
+    top: 0;
+    left: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.25s ease, width 0.25s ease, height 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.cursor {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    box-shadow: 0 0 12px rgba(255, 73, 53, 0.9);
+}
+
+.cursor-follower {
+    width: 34px;
+    height: 34px;
+    border: 1.5px solid rgba(255, 73, 53, 0.55);
+    background: rgba(255, 73, 53, 0.06);
+}
+
+.cursor-follower.cursor-hover {
+    width: 54px;
+    height: 54px;
+    border-color: var(--accent);
+    background: rgba(255, 73, 53, 0.14);
+}
+
+.cursor.cursor-hover {
+    width: 6px;
+    height: 6px;
+}
+
+body.custom-cursor-active,
+body.custom-cursor-active a,
+body.custom-cursor-active button {
+    cursor: none;
+}
+
+body.custom-cursor-active input,
+body.custom-cursor-active textarea {
+    cursor: text;
+}
+
+@media (hover: none), (pointer: coarse) {
+    .cursor,
+    .cursor-follower {
+        display: none;
+    }
+}
+
+/* --- Top Scroll Progress Bar --- */
+#scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--blue));
+    z-index: 200;
+    box-shadow: 0 0 10px rgba(255, 73, 53, 0.7);
+}
+
+/* --- Typography Helpers --- */
+.serif-accent {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-weight: 600;
+    color: var(--blue);
+    letter-spacing: 0;
+}
+
+.serif-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-style: italic;
+    font-size: clamp(46px, 6vw, 82px);
+    color: var(--blue);
+}
+
+.eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    color: var(--text);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    display: inline-block;
+    border-radius: 2px;
+}
+
+.typing::after {
+    content: "|";
+    animation: blink 0.7s infinite;
+}
+
+@keyframes blink {
+    50% { opacity: 0; }
+}
+
+/* --- Navbar --- */
+.navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 6%;
+    background: rgba(15, 15, 17, 0.65);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 900;
+    font-size: 16px;
+    letter-spacing: 1px;
+}
+
+.brand span {
+    color: var(--accent);
+}
+
+.nav-links {
+    display: flex;
+    gap: 28px;
+}
+
+.nav-links a {
+    color: #ccc;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    transition: color 0.25s;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+    color: var(--accent);
+}
+
+.nav-cta,
+.btn-solid {
+    background: var(--accent);
+    color: #fff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 11px 20px;
+    border-radius: 4px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.25s, opacity 0.25s;
+    display: inline-block;
+}
+
+.nav-cta:hover,
+.btn-solid:hover {
+    transform: translateY(-2px);
+    opacity: 0.92;
+}
+
+.btn-outline {
+    display: inline-block;
+    padding: 11px 22px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 4px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    transition: background 0.25s, border-color 0.25s;
+}
+
+.btn-outline:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+/* --- Shared Glass Card --- */
+.glass-card {
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+/* --- 1. Hero --- */
+.hero {
+    min-height: 100vh;
+    padding: 130px 6% 80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+}
+
+.hero-left {
+    max-width: 620px;
+}
+
+.hero h1 {
+    font-size: clamp(48px, 7vw, 96px);
+    font-weight: 900;
+    line-height: 0.96;
+    letter-spacing: -2px;
+}
+
+.hero-desc {
+    margin-top: 22px;
+    color: #d0d0d5;
+    font-size: 16px;
+    line-height: 1.65;
+    max-width: 460px;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 14px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+}
+
+.hero-cards {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.status-card {
+    width: 220px;
+    padding: 20px;
+    border-radius: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+
+.status-card h3 {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    letter-spacing: 0.3px;
+}
+
+.accent-card {
+    background: linear-gradient(135deg, #e84c35, #b83222);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.card-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 10px;
+}
+
+.blue-label {
+    color: var(--blue);
+}
+
+/* --- 2. Projects / Experiences --- */
+.experiences,
+.process,
+.offer,
+.about {
+    padding: 110px 6%;
+}
+
+.center-header {
+    text-align: center;
+    max-width: 620px;
+    margin: 0 auto 55px;
+}
+
+.center-header .eyebrow {
+    justify-content: center;
+}
+
+.center-header p {
+    margin-top: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.exp-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 18px;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.exp-card {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: 310px;
+    border-radius: 14px;
+    overflow: hidden;
+    text-decoration: none;
+    color: #fff;
+    border: 1px solid var(--border);
+    display: block;
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: transform 0.35s ease;
+}
+
+.exp-card:hover {
+    transform: translateY(-8px);
+}
+
+.exp-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    transition: transform 0.5s ease;
+}
+
+.exp-card:hover .exp-bg {
+    transform: scale(1.08);
+}
+
+.bg-1 { background: linear-gradient(160deg, #2b3a4a, #0e1318); }
+.bg-2 { background: linear-gradient(160deg, #4b1d3f, #120d16); }
+.bg-3 { background: linear-gradient(160deg, #3e3223, #11100e); }
+.bg-4 { background: linear-gradient(160deg, #1d3f3a, #0d1615); }
+.bg-5 { background: linear-gradient(160deg, #2f2a4a, #101018); }
+
+.exp-content {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    padding: 20px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+}
+
+.exp-content h3 {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    word-wrap: break-word;
+}
+
+.exp-content span {
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #ddd;
+}
+
+.exp-content .project-number {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    margin-bottom: 6px;
+}
+
+/* --- 3. Process Ladder --- */
+.split-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 40px;
+    margin-bottom: 55px;
+}
+
+.split-header h2,
+.about h2 {
+    font-size: clamp(36px, 5vw, 62px);
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -1.5px;
+}
+
+.side-desc {
+    max-width: 400px;
+    color: #d0d0d5;
+    line-height: 1.65;
+    font-size: 15px;
+}
+
+.side-cta .btn-solid {
+    margin-top: 20px;
+}
+
+.steps-ladder {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.step-pill {
+    width: fit-content;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 22px 12px 12px;
+    border-radius: 999px;
+    background: rgba(18, 22, 28, 0.72);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.step-num {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(138, 180, 248, 0.15);
+    color: var(--blue);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.s1 { margin-left: 0%; }
+.s2 { margin-left: 8%; }
+.s3 { margin-left: 24%; }
+.s4 { margin-left: 44%; }
+.s5 { margin-left: 52%; }
+.s6 { margin-left: 68%; }
+
+/* --- 4. Skills / What I Build --- */
+.offer-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.offer-card {
+    padding: 28px;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: border-color 0.3s, transform 0.3s;
+}
+
+.offer-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-6px);
+}
+
+.offer-card .num {
+    font-size: 12px;
+    color: #999;
+    font-weight: 700;
+}
+
+.offer-card h3 {
+    font-size: 20px;
+    font-weight: 900;
+    margin: 24px 0 12px;
+}
+
+.offer-card p {
+    font-size: 14px;
+    color: #ccc;
+    line-height: 1.6;
+    margin-bottom: 24px;
+}
+
+.card-link {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: var(--accent);
+    text-decoration: none;
+}
+
+/* --- 5. About --- */
+.about-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 48px;
+    align-items: center;
+}
+
+.about-bio {
+    margin: 24px 0 28px;
+    color: #d5d5da;
+    font-size: 17px;
+    line-height: 1.7;
+    max-width: 520px;
+}
+
+.skill-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.skill-pills span {
+    padding: 9px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.about-card {
+    padding: 36px;
+}
+
+.about-card h3 {
+    font-size: 20px;
+    font-weight: 900;
+    margin-bottom: 12px;
+}
+
+.about-card p:not(.card-label) {
+    color: #d0d0d5;
+    line-height: 1.75;
+    font-size: 15px;
+    margin-bottom: 26px;
+}
+
+/* --- 6. Footer & Contact Form --- */
+.footer-hero {
+    position: relative;
+    padding: 110px 6% 60px;
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    background: rgba(10, 10, 12, 0.78);
+}
+
+.footer-grid-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 60px 60px;
+}
+
+.footer-inner {
+    position: relative;
+    z-index: 2;
+}
+
+.mega-title {
+    font-size: clamp(46px, 8vw, 110px);
+    font-weight: 900;
+    line-height: 0.94;
+    letter-spacing: -3px;
+}
+
+.seeking-pill {
+    display: inline-flex;
+    margin: 30px 0;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.seeking-left {
+    padding: 12px 24px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.seeking-right {
+    padding: 12px 28px;
+    background: var(--accent);
+}
+
+.contact-form {
+    max-width: 480px;
+    padding: 24px;
+    margin: 24px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.contact-form input,
+.contact-form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+/* Fix Chrome autofill turning inputs white */
+.contact-form input:-webkit-autofill,
+.contact-form input:-webkit-autofill:hover,
+.contact-form input:-webkit-autofill:focus,
+.contact-form textarea:-webkit-autofill {
+    -webkit-text-fill-color: #f5f5f7;
+    -webkit-box-shadow: 0 0 0px 1000px #1e1e24 inset;
+    transition: background-color 5000s ease-in-out 0s;
+    border-color: var(--accent);
+}
+
+.form-status {
+    font-size: 13px;
+    min-height: 18px;
+    color: var(--blue);
+}
+
+.footer-pills,
+.social-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.pill-btn {
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    background: rgba(20, 20, 24, 0.65);
+    transition: background 0.25s, border-color 0.25s;
+}
+
+.pill-btn:hover {
+    border-color: var(--accent);
+    background: rgba(255, 73, 53, 0.2);
+}
+
+.pill-red {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.pill-btn.small {
+    font-size: 10px;
+    padding: 8px 14px;
+}
+
+.copyright {
+    margin-top: 28px;
+    font-size: 12px;
+    color: #888;
+}
+
+/* --- Visible by default so a JS/WebGL error won't blank the site --- */
+.reveal {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* --- Responsive --- */
+@media (max-width: 1024px) {
+    .exp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .offer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .about-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+    .nav-links { display: none; }
+    .hero { flex-direction: column; align-items: flex-start; padding-top: 110px; }
+    .split-header { flex-direction: column; }
+    .exp-grid, .offer-grid { grid-template-columns: 1fr; }
+    .s1, .s2, .s3, .s4, .s5, .s6 { margin-left: 0; }
+}
